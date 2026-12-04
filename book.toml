@@ -6,8 +6,8 @@ language = "zh-CN"
 src = "src"
 
 [output.html]
-additional-css = ["theme/fig.css"]
-additional-js = ["theme/fig.js"]
+additional-css = ["theme/fig.css", "theme/fig-struct.css", "theme/code-pop.css"]
+additional-js = ["theme/fig.js", "theme/fig-struct.js", "theme/code-pop.js"]
 no-section-label = true
 
 [output.html.search]
