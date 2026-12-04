@@ -11,6 +11,8 @@
     {"id": "reasoning", "label": "响应里的思考", "value": "—"},
     {"id": "history", "label": "下一轮 messages", "value": "2 条"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "user", "to": "client", "text": "缺页，A1659", "note": "顾客只发来问题和订单号"},
     {"from": "client", "to": "model", "text": "system + 问题", "note": "请求里没有订单数据，只有两段文字"},

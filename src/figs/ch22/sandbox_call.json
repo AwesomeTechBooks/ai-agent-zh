@@ -12,6 +12,8 @@
     {"id": "result", "label": "工具结果", "value": "—"},
     {"id": "turn", "label": "轮次", "value": "1"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "h", "to": "m", "text": "工具定义", "note": "get_order 和 run_python 都只是 schema"},
     {"from": "m", "to": "h", "text": "run_python(76+6)", "tone": "hot", "note": "模型选择代码执行，参数是一段字符串"},

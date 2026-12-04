@@ -8,6 +8,8 @@
     {"id": "file", "label": "录制文件", "role": "memory"},
     {"id": "llm", "label": "模型服务", "role": "device"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"span": ["ex", "llm"], "text": "录制（作者跑一次）", "note": "作者第一次运行示例时用录制模式"},
     {"from": "ex", "to": "proxy", "text": "请求 1", "note": "示例照常调用 API，只是地址指向本地代理"},

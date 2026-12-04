@@ -45,6 +45,8 @@
    "value": "—"
   }
  ],
+ "static": true,
+ "roomy": true,
  "steps": [
   {
    "from": "user",

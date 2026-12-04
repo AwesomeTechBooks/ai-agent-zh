@@ -10,6 +10,8 @@
   "state": [
     {"id": "log", "label": "log", "value": "0"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"span": ["a", "b"], "text": "同一个超步", "set": {"log": "0"},
      "note": "两条边都从 START 出发，A、B 在同一个超步里各写一次"},

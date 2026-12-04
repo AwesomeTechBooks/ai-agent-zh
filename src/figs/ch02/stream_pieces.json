@@ -12,6 +12,8 @@
     {"id": "finish", "label": "finish_reason", "value": "—"},
     {"id": "usage", "label": "usage", "value": "—"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "client", "to": "model", "text": "stream=True", "note": "请求加上 stream=True，让模型边生成边发"},
     {"from": "model", "to": "client", "text": "chunk：delta 为空", "note": "第一个 chunk 只有 role，content 是空串"},

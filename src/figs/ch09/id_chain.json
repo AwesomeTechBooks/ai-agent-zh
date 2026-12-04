@@ -24,6 +24,8 @@
       "value": "查订单"
     }
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {
       "from": "model",

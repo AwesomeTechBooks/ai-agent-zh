@@ -42,6 +42,8 @@
       "value": "未"
     }
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {
       "from": "a",

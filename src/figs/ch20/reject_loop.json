@@ -11,6 +11,8 @@
     {"id": "money", "label": "退款条数", "value": "0"},
     {"id": "plan", "label": "方案", "value": "直接退"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "m", "to": "g", "text": "issue_refund(64)", "tone": "hot", "note": "提示要求直接退款，模型照做"},
     {"at": "g", "text": "查政策：教辅拆封不退", "tone": "bad", "note": "除非有质量问题；这次没有证据"},

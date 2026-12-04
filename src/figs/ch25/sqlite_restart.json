@@ -11,6 +11,8 @@
     {"id": "ck", "label": "检查点", "value": "0"},
     {"id": "next", "label": "下一步", "value": "—"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"at": "p1", "text": "跑到 approve 中断", "set": {"ck": "1", "next": "approve"},
      "note": "InMemorySaver 只能把检查点留在进程 1 的内存里"},

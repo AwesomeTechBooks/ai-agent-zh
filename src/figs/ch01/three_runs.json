@@ -12,6 +12,8 @@
   "state": [
     {"id": "actions", "label": "actions", "value": "0"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "user", "to": "prog", "text": "T06 原文", "label": "单次", "set": {"actions": "0"},
      "note": "单次调用：把工单原文交给模型，不传工具"},

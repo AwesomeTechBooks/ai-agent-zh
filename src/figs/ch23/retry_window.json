@@ -12,6 +12,8 @@
     {"id": "refunds", "label": "实际退款次数", "value": "0"},
     {"id": "key", "label": "idempotency_key", "value": "—"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "llm", "to": "h", "text": "issue_refund(A1656, 50)", "note": "模型要求退 50 元，tool_call_id 已知"},
     {"at": "h", "text": "算 key = session:call_01", "set": {"key": "s-01:call_01"}, "note": "key 由会话和 tool_call_id 拼成，重试时不变"},

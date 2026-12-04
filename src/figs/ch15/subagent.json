@@ -11,6 +11,8 @@
     {"id": "main_n", "label": "主上下文", "value": "2 条"},
     {"id": "sub_n", "label": "子上下文", "value": "0 条"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "main", "to": "sub", "text": "任务：查 C082 缺页", "set": {"sub_n": "2 条"}, "note": "主 agent 给目标、输出格式和边界"},
     {"from": "sub", "to": "tool", "text": "customer_orders(C082)", "note": "子 agent 先拿 6 张订单的索引"},

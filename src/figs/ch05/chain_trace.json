@@ -14,6 +14,8 @@
     {"id": "amount", "label": "应退金额", "value": "—"},
     {"id": "gate", "label": "闸门", "value": "—"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "c", "to": "d", "text": "get_order(A1659)", "set": {"step": "取事实"}, "note": "取事实是两次本地查询，不调模型"},
     {"from": "d", "to": "c", "text": "82 元 + 3 条政策", "set": {"amount": "82"}, "note": "订单实付和政策条款落进变量"},

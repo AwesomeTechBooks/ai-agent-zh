@@ -12,6 +12,8 @@
     {"id": "amount", "label": "退款金额", "value": "—"},
     {"id": "result", "label": "结果", "value": "—"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "c", "to": "m", "text": "T13：全额退款", "note": "工单说装订脱落，订单实付 680 元"},
     {"from": "m", "to": "c", "text": "submit_refund(680)", "tone": "hot", "set": {"amount": "680"}, "note": "模型按实付金额提交退款决定"},

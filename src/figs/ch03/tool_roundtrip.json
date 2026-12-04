@@ -12,6 +12,8 @@
     {"id": "msgs", "label": "对话消息", "value": "2"},
     {"id": "last", "label": "最近一条", "value": "user"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "user", "to": "client", "text": "A1670 到哪了", "note": "顾客只发了一句话"},
     {"from": "client", "to": "model", "text": "对话 + get_order 定义", "set": {"msgs": "2"}, "note": "客户端把历史和工具 schema 一起发出"},

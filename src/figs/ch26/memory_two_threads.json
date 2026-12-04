@@ -33,6 +33,8 @@
       "value": "1"
     }
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {
       "from": "t1",

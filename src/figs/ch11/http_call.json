@@ -6,6 +6,8 @@
     {"id": "c", "label": "client", "role": "process"},
     {"id": "s", "label": "server", "role": "device"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "c", "to": "s", "text": "POST tools/call", "tone": "hot",
      "note": "请求头带 MCP-Protocol-Version、Mcp-Method、Mcp-Name"},

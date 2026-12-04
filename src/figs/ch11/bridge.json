@@ -24,6 +24,8 @@
       "role": "memory"
     }
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {
       "from": "model",

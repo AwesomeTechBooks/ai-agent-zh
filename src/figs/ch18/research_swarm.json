@@ -8,6 +8,8 @@
   {"id": "reviews", "label": "评论 子 agent"},
   {"id": "policy", "label": "政策 子 agent"}
  ],
+ "static": true,
+ "roomy": true,
  "steps": [
   {"at": "main", "text": "拆成 3 个任务", "note": "主 agent 先写清每条线的目标、输出、工具和边界"},
   {"span": ["main", "sql", "reviews", "policy"], "text": "同时发出 3 个任务", "tone": "hot", "note": "三个子 agent 同时开始，各自有干净的上下文"},

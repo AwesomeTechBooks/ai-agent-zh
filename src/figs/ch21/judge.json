@@ -7,6 +7,8 @@
     {"id": "judge", "label": "评委模型", "role": "device"},
     {"id": "human", "label": "人工标签"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "script", "to": "judge", "text": "问题 + 事实 + 回答 + 评分表",
      "note": "只给顾客问题、工具摘要、最终回答和评分表，不给模型的思考过程"},

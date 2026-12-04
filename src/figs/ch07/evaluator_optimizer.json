@@ -11,6 +11,8 @@
     {"id": "round", "label": "轮次", "value": "—"},
     {"id": "draft", "label": "当前草稿", "value": "—"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "orch", "to": "gen", "text": "T13 工单", "note": "编排者把 A1680 的退款工单交给生成者"},
     {"from": "orch", "to": "gen", "text": "事实和政策", "note": "编排者同时给出订单事实和退款条款，生成者不再查"},

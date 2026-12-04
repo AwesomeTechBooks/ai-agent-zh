@@ -14,6 +14,8 @@
     {"id": "status", "label": "状态", "value": "—"},
     {"id": "refund", "label": "退款条数", "value": "0"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "m", "to": "ask", "text": "要退款", "tone": "hot", "note": "模型生成了退款工具调用，但还没执行"},
     {"from": "ask", "to": "p", "text": "写 pending", "set": {"req": "R-0001", "status": "pending"}, "tone": "wait", "note": "把工具、参数、消息和 tool_call_id 写进文件"},

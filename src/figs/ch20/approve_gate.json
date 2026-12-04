@@ -12,6 +12,8 @@
     {"id": "approval", "label": "批准单", "value": "—"},
     {"id": "actions", "label": "actions 条数", "value": "0"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "m", "to": "h", "text": "要 issue_refund_approved", "tone": "hot", "note": "模型只提议调用，还没有执行"},
     {"from": "h", "to": "g", "text": "risky：查批准单", "set": {"approval": "R-0001"}, "note": "harness 只对 risky 工具调用 approve"},

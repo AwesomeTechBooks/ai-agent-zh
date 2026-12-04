@@ -28,6 +28,8 @@
       "value": "—"
     }
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {
       "from": "model",

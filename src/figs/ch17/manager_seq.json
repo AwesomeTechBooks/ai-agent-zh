@@ -29,6 +29,8 @@
       "value": "用户"
     }
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {
       "from": "user",

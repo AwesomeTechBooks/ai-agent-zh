@@ -8,6 +8,8 @@
     {"id": "human", "label": "审批人"},
     {"id": "shop", "label": "商店", "role": "memory"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"at": "graph", "text": "读 A1680：应退 680", "note": "propose 节点从订单数据算出 680，不让模型猜金额"},
     {"from": "graph", "to": "human", "text": "interrupt(payload)", "tone": "wait",

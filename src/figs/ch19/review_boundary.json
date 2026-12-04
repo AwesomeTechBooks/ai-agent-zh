@@ -8,6 +8,8 @@
     {"id": "msg", "label": "消息列表"},
     {"id": "llm", "label": "模型", "role": "device"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "tool", "to": "h", "text": "5 条评论", "note": "list_reviews 把评论 text 原样返回"},
     {"from": "h", "to": "msg", "text": "role: tool", "note": "伪通知和普通评论在同一条消息里"},

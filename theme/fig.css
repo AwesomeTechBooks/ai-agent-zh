@@ -806,3 +806,9 @@ html.ayu {
         break-inside: avoid;
     }
 }
+
+/* 静态泳道图下方的提示：悬停某一行前显示，比 note 更淡 */
+.ccfig-note-hint {
+    opacity: 0.7;
+    font-size: 0.82em;
+}

@@ -11,6 +11,8 @@
     {"id": "calls", "label": "工具调用", "value": "0"},
     {"id": "loaded", "label": "加载的正文", "value": "—"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "user", "to": "model", "text": "签收后多久能退？",
      "note": "政策问题进到对话里，模型手里只有目录工具和读取工具"},

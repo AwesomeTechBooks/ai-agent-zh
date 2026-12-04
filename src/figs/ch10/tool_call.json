@@ -24,6 +24,8 @@
    "value": "—"
   }
  ],
+ "static": true,
+ "roomy": true,
  "steps": [
   {
    "at": "client",

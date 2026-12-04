@@ -31,6 +31,8 @@
       "value": "38 条"
     }
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {
       "from": "ctx",

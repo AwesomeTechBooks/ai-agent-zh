@@ -18,6 +18,8 @@
       "role": "process"
     }
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {
       "from": "c",

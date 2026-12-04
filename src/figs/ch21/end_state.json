@@ -13,6 +13,8 @@
     {"id": "seq", "label": "动作序号", "value": "0"},
     {"id": "verdict", "label": "检查结果", "value": "—"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "ticket", "to": "agent", "text": "T09 退一本",
      "note": "工单进来：期望退 A1660 50 元，不是整单 56 元"},

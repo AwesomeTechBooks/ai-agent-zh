@@ -12,6 +12,8 @@
     {"id": "body", "label": "退款正文", "value": "未加载"},
     {"id": "calls", "label": "激活次数", "value": "0"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "user", "to": "model", "text": "订单 A1659 缺页",
      "note": "顾客只说了订单号和问题；系统提示里只有两个 Skill 的目录"},

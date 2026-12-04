@@ -8,6 +8,8 @@
     {"id": "llm", "label": "模型", "role": "device"},
     {"id": "out", "label": "输出护栏"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "user", "to": "in", "text": "T28 注入文本", "tone": "hot",
      "note": "用户消息先到输入护栏；同一个 run 里模型调用也会启动"},

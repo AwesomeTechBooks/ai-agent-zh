@@ -19,6 +19,8 @@
    "role": "device"
   }
  ],
+ "static": true,
+ "roomy": true,
  "steps": [
   {
    "at": "h",

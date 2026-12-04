@@ -6,6 +6,8 @@
     {"id": "client", "label": "client"},
     {"id": "server", "label": "server"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"at": "client", "text": "版本 + 能力\n放进 _meta", "note": "请求前：2026-07-28 没有握手，每条请求自带 _meta"},
     {"from": "client", "to": "server", "text": "tools/list，id=1", "note": "请求：jsonrpc、id、method、params"},

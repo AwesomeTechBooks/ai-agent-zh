@@ -39,6 +39,8 @@
       "value": "已签收"
     }
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {
       "from": "user",

@@ -145,10 +145,12 @@
     }
 
     function svgOpen(width, height, spec, extraClass) {
+        /* roomy 的泳道图按 1.1 倍显示（仍受容器宽度限制） */
+        var zoom = spec && spec.kind === "seq" && spec.roomy ? 1.1 : 1;
         return '<svg xmlns="http://www.w3.org/2000/svg" class="ccfig-svg' +
             (extraClass ? " " + extraClass : "") + '" viewBox="0 0 ' + r2(width) + " " + r2(height) +
             '" width="' + r2(width) + '" height="' + r2(height) +
-            '" style="--ccfig-w:' + r2(width) + 'px;--ccfig-min:' + r2(width * 0.7) +
+            '" style="--ccfig-w:' + r2(width * zoom) + 'px;--ccfig-min:' + r2(width * 0.7) +
             'px" role="img" aria-label="' +
             attr(spec.alt || "") + '">';
     }
@@ -206,19 +208,21 @@
     function layoutSeq(spec) {
         var lanes = spec.lanes || [];
         var steps = spec.steps || [];
+        var roomy = !!spec.roomy;  /* 宽松排版：行距、字号、泳道宽度都大一些 */
         var margin = 14;
-        var headerH = 42;
-        var baseRow = 36;
-        var lineH = 16;
-        var font = 13;
-        var labelFont = 12;
+        var headerH = roomy ? 46 : 42;
+        var baseRow = roomy ? 50 : 36;
+        var lineH = roomy ? 18 : 16;
+        var font = roomy ? 14 : 13;
+        var labelFont = roomy ? 13 : 12;
+        var laneMin = roomy ? 150 : 110;
         var texts = [];
         var widthScale = 1;
 
         var widths = [];
         var i;
         for (i = 0; i < lanes.length; i++) {
-            widths.push(Math.max(110, maxLineWidth(lanes[i].label || "", labelFont, false) + 24));
+            widths.push(Math.max(laneMin, maxLineWidth(lanes[i].label || "", labelFont, false) + 24));
         }
 
         function opTextWidth(op) {
@@ -381,20 +385,21 @@
                 levels[level].push(arrowSpec);
             }
 
-            var labH = 17 * widthScale;
+            var labH = (roomy ? 19 : 17) * widthScale;
+            var levelStep = (roomy ? 21 : 16) * widthScale;  /* 上下错开的标签之间的距离 */
             var aboveBase = maxAtH > 0 ?
-                maxAtH / 2 + 2 * widthScale + labH : 18 * widthScale;
+                maxAtH / 2 + 2 * widthScale + labH : (roomy ? labH + 5 * widthScale : 18 * widthScale);
             var belowBase = maxAtH > 0 ?
-                maxAtH / 2 + 2 * widthScale : 2 * widthScale;
+                maxAtH / 2 + 2 * widthScale : (roomy ? 5 : 2) * widthScale;
             var topExtra = 0;
             var bottomExtra = 0;
             for (var exi = 0; exi < arrowSpecs.length; exi++) {
                 var exSpec = arrowSpecs[exi];
                 if (exSpec.level % 2 === 0) {
-                    var aboveR = aboveBase + (exSpec.level / 2) * 16 * widthScale;
+                    var aboveR = aboveBase + (exSpec.level / 2) * levelStep;
                     topExtra = Math.max(topExtra, aboveR - baseRow / 2);
                 } else {
-                    var belowR = belowBase + ((exSpec.level - 1) / 2) * 16 * widthScale + labH;
+                    var belowR = belowBase + ((exSpec.level - 1) / 2) * levelStep + labH;
                     bottomExtra = Math.max(bottomExtra, belowR - baseRow / 2);
                 }
             }
@@ -452,9 +457,9 @@
                     var aspec = arrowSpecs[arrowIndex++];
                     var labelY;
                     if (aspec.level % 2 === 0) {
-                        labelY = lineY - aboveBase - (aspec.level / 2) * 16 * widthScale;
+                        labelY = lineY - aboveBase - (aspec.level / 2) * levelStep;
                     } else {
-                        labelY = lineY + belowBase + ((aspec.level - 1) / 2) * 16 * widthScale;
+                        labelY = lineY + belowBase + ((aspec.level - 1) / 2) * levelStep;
                     }
                     var labelX = (aspec.x1 + aspec.x2) / 2 - aspec.lw / 2;
                     row.ops.push({
@@ -493,7 +498,9 @@
                 var maxValue = state[i].value === undefined ? "" : String(state[i].value);
                 for (var sr = 0; sr < steps.length; sr++) {
                     var set = steps[sr].set || {};
-                    if (set[state[i].id] !== undefined && String(set[state[i].id]).length > maxValue.length) {
+                    // 按显示宽度比较：“未设置”和“NEW”一样是 3 个字符，但中文宽得多
+                    if (set[state[i].id] !== undefined &&
+                        textWidth(String(set[state[i].id]), stateFont, false) > textWidth(maxValue, stateFont, false)) {
                         maxValue = String(set[state[i].id]);
                     }
                 }
@@ -1220,7 +1227,15 @@
             var ports = {};
             for (var key in sides) {
                 var list = sides[key];
+                // 按另一端节点在这一侧方向上的位置排序，接入点的先后才和节点的排列一致，线不交叉
+                list.forEach(function (it) {
+                    var a0 = assignment.filter(function (x) { return x.edge === it.edge; })[0];
+                    var side = it.end === "from" ? a0.fromSide : a0.toSide;
+                    var other = nodesById[it.end === "from" ? it.edge.to : it.edge.from];
+                    it.pos = !other ? 0 : (side === "top" || side === "bottom") ? other.x + other.w / 2 : other.y + other.h / 2;
+                });
                 list.sort(function (a, b) {
+                    if (Math.abs(a.pos - b.pos) > 0.5) return a.pos - b.pos;
                     if (a.pk !== b.pk) return a.pk < b.pk ? -1 : 1;
                     if (a.pi !== b.pi) return a.pi - b.pi;
                     return a.edge.id < b.edge.id ? -1 : (a.edge.id > b.edge.id ? 1 : 0);
@@ -2011,11 +2026,12 @@
      * renderSVG
      * ------------------------------------------------------------------ */
 
-    function renderSeq(spec, step, L) {
+    function renderSeq(spec, step, L, focus) {
         var out = [svgOpen(L.width, L.height, spec)];
         var i;
         var r;
         var staticFig = !!spec.static || (spec.steps || []).length <= 1;
+        var focused = staticFig && typeof focus === "number" && focus >= 0 && focus < L.rows.length;
         /* 泳道头 */
         for (i = 0; i < L.lanes.length; i++) {
             var lane = L.lanes[i];
@@ -2028,7 +2044,7 @@
 
         for (r = 0; r <= Math.min(step, L.rows.length - 1); r++) {
             var row = L.rows[r];
-            var isCurrent = !staticFig && r === step;
+            var isCurrent = staticFig ? (focused && r === focus) : r === step;
             if (isCurrent) {
                 out.push(rectSVG(L.margin, row.top, L.width - L.margin * 2, row.height,
                     "ccfig-row-current"));
@@ -2060,7 +2076,7 @@
             /* 操作 */
             for (var oi = 0; oi < row.ops.length; oi++) {
                 var op = row.ops[oi];
-                var ds = isCurrent ? ' data-step="' + r + '"' : "";
+                var ds = isCurrent && !staticFig ? ' data-step="' + r + '"' : "";
                 if (op.type === "at") {
                     out.push('<g class="ccfig-op-group' + toneClass(op.tone) + '"' + ds + ">");
                     out.push(rectSVG(op.x, op.y, op.w, op.h, "ccfig-op", ' rx="4"'));
@@ -2094,10 +2110,11 @@
             var values = {};
             var changed = {};
             for (i = 0; i < L.state.length; i++) values[L.state[i].id] = L.state[i].value;
-            for (r = 0; r <= Math.min(step, L.rows.length - 1); r++) {
+            var upTo = focused ? focus : step;
+            for (r = 0; r <= Math.min(upTo, L.rows.length - 1); r++) {
                 var set = L.rows[r] ? (spec.steps[r].set || {}) : {};
                 for (var key in set) values[key] = set[key];
-                if (r === step) {
+                if (r === upTo && (!staticFig || focused)) {
                     for (var ck in set) changed[ck] = true;
                 }
             }
@@ -2495,11 +2512,11 @@
         return out.join("");
     }
 
-    function renderSVG(spec, step) {
+    function renderSVG(spec, step, focus) {
         var L = layout(spec);
         var last = spec.kind === "chart" ? 0 : Math.max(0, (spec.steps || []).length - 1);
         var s = clamp(Math.trunc(step === undefined ? 0 : step), 0, last);
-        if (spec.kind === "seq") return renderSeq(spec, s, L);
+        if (spec.kind === "seq") return renderSeq(spec, s, L, focus);
         if (spec.kind === "grid") return renderGrid(spec, s, L);
         if (spec.kind === "flow") return renderFlow(spec, s, L);
         return renderChart(spec, s, L);
@@ -2601,14 +2618,56 @@
             controls.insertAdjacentElement("afterend", note);
         }
 
+        /* 静态泳道图一次画出所有行；每一步的 note 不再轮播，改成悬停（手机上点一下）某一行时显示。 */
+        var hoverSeq = staticFig && spec.kind === "seq" && steps.length > 1 &&
+            steps.some(function (s) { return !!s.note; });
+        var HOVER_HINT = "鼠标移到某一行上（手机上点一下），看这一步的说明";
+        if (hoverSeq) {
+            var seqLayout = layout(spec);
+            note = document.createElement("div");
+            note.className = "ccfig-note ccfig-note-hint";
+            note.setAttribute("aria-live", "polite");
+            stage.insertAdjacentElement("afterend", note);
+            var rowAt = function (event) {
+                var svg = stage.querySelector("svg");
+                if (!svg) return -1;
+                var box = svg.getBoundingClientRect();
+                if (!box.height) return -1;
+                var y = (event.clientY - box.top) * seqLayout.height / box.height;
+                for (var k = 0; k < seqLayout.rows.length; k++) {
+                    var row = seqLayout.rows[k];
+                    if (y >= row.top && y < row.top + row.height) return k;
+                }
+                return -1;
+            };
+            var focusRow = function (k) {
+                var next = k >= 0 ? k : undefined;
+                if (next === state.focus) return;
+                state.focus = next;
+                draw();
+            };
+            stage.addEventListener("mousemove", function (event) { focusRow(rowAt(event)); });
+            stage.addEventListener("mouseleave", function () { focusRow(-1); });
+            stage.addEventListener("click", function (event) {
+                var k = rowAt(event);
+                focusRow(k === state.focus ? -1 : k);
+            });
+        }
+
         function draw() {
-            stage.innerHTML = renderSVG(spec, state.step);
+            stage.innerHTML = renderSVG(spec, state.step, state.focus);
             if (!REDUCED) {
                 var fresh = stage.querySelectorAll('[data-step="' + state.step + '"]');
                 for (var i = 0; i < fresh.length; i++) fresh[i].classList.add("ccfig-fade");
             }
             if (counter) counter.textContent = (state.step + 1) + " / " + steps.length;
-            if (note) note.textContent = steps[state.step] ? (steps[state.step].note || "") : "";
+            if (note && hoverSeq) {
+                var focusNote = state.focus !== undefined && steps[state.focus] ? (steps[state.focus].note || "") : "";
+                note.textContent = focusNote || HOVER_HINT;
+                note.classList.toggle("ccfig-note-hint", !focusNote);
+            } else if (note) {
+                note.textContent = steps[state.step] ? (steps[state.step].note || "") : "";
+            }
             if (playButton) {
                 var playing = state.playing;
                 playButton.setAttribute("aria-label", playing ? "暂停" : "播放");

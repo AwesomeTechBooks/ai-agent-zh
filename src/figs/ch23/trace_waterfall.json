@@ -12,6 +12,8 @@
     {"id": "spans", "label": "已写 span", "value": "0"},
     {"id": "turn", "label": "轮次", "value": "—"}
   ],
+  "static": true,
+  "roomy": true,
   "steps": [
     {"from": "user", "to": "h", "text": "缺页，订单 A1659", "note": "收到工单，开一个 trace_id"},
     {"from": "h", "to": "llm", "text": "提示 + 9 个工具", "set": {"turn": "1"}, "note": "第 1 次调用模型，开始计模型 span"},
