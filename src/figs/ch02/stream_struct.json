@@ -1,0 +1,52 @@
+{
+  "kind": "struct",
+  "title": "流式响应是一串 chunk",
+  "alt": "第一个 chunk 只带 role，之后每个带一小段文字，最后一个带 finish_reason 和 usage",
+  "source": "code/ch02/2_4_stream.cassette.jsonl",
+  "show": "response",
+  "rows": [
+    {
+      "call": 0,
+      "request": {
+        "fold": ["messages"],
+        "marks": {
+          "stream": {
+            "note": "边生成边发",
+            "more": "返回的不再是一个响应，而是一串 `ChatCompletionChunk`：SDK 给你一个迭代器，`for chunk in stream` 逐个取。"
+          },
+          "stream_options": {
+            "note": "让最后一个 chunk 带上 usage",
+            "more": "传了 `include_usage` 后，每个 chunk 都有 `usage` 字段，中间的都是 null，最后一个带整次请求的统计，没有单独的 usage chunk。不传时 `usage` 只在最后一个 chunk 出现。"
+          }
+        }
+      },
+      "response": {
+        "chunks": [0, 1, -1],
+        "hide": ["*.id", "*.object", "*.created", "*.model", "*.system_fingerprint", "*.choices.0.logprobs", "*.choices.0.index"],
+        "marks": {
+          "0.choices.0.delta": {
+            "note": "第一个只有 role，content 是空串",
+            "more": "第一个 chunk 只告诉你回答者是 `assistant`。`delta.content` 是空串，后面的 chunk 里也可能是 `None`，拼接前要跳过。"
+          },
+          "1.choices.0.delta.content": {
+            "note": "之后每个带一小段文字",
+            "more": "每段可能是一个字、一个词或一个标点，长短不固定。客户端只按到达顺序追加，不要自己补空格。"
+          },
+          "1.usage": {"note": "中间的 chunk，usage 都是 null", "tone": "muted"},
+          "-1.choices.0.finish_reason": {
+            "note": "最后一个带结束原因",
+            "tone": "ok",
+            "more": "收到 `finish_reason` 就说明写完了。不能靠 chunk 数量判断结束：看它，或者看流末尾的 `[DONE]`。"
+          },
+          "-1.usage": {
+            "note": "整次请求的 usage",
+            "more": "和非流式响应的 `usage` 是同一套字段：输入 {=-1.usage.prompt_tokens}、输出 {=-1.usage.completion_tokens}。页面可以边收边显示，落库和计费要等这一个。"
+          }
+        },
+        "tips": {
+          "0": "每个 chunk 都重复带着 `id`、`created`、`model` 等元数据（图里省略了），拼文本只用 `delta.content`。"
+        }
+      }
+    }
+  ]
+}

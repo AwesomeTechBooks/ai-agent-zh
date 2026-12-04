@@ -13,10 +13,13 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fig_struct  # noqa: E402  同目录的 struct 图渲染器
+
 FIG_RE = re.compile(r"\{\{#fig\s+([^\s{}]+)\s*\}\}")
 FIGREF_RE = re.compile(r"\{\{#figref\s+([^\s{}]+)\s*\}\}")
 
-KINDS = {"seq", "grid", "flow", "chart"}
+KINDS = {"seq", "grid", "flow", "chart", "struct"}
 
 
 class FigError(Exception):
@@ -209,6 +212,19 @@ def figure_html(spec: dict, ref: str, num: str | None, title: str) -> str:
     if num is not None:
         caption = '<span class="ccfig-num">图 ' + escape(num) + "</span> "
     caption += escape(title)
+    if kind == "struct":
+        # 构建时就画好的 HTML，不需要 fig.js，也不需要“文字版”；切换和悬停说明由
+        # theme/fig-struct.js 负责。开头那行脚本让样式在第一次绘制前就知道有 JS，
+        # 免得页面先画出两面再收起来。
+        return (
+            '<figure class="ccfig ccfig-struct" id="' + escape_attr(fid) + '" data-kind="struct">'
+            '<script>document.documentElement.classList.add("st-js")</script>'
+            '<div class="ccfig-stage" role="group" aria-label="'
+            + escape_attr(spec.get("alt", "")) + '">' + spec["_html"] + "</div>"
+            + spec["_legend"]
+            + "<figcaption>" + caption + "</figcaption>"
+            "</figure>"
+        )
     return (
         '<figure class="ccfig" id="' + escape_attr(fid) + '" data-kind="' + escape_attr(kind) + '">'
         '<div class="ccfig-stage" tabindex="0" role="img" aria-label="'
@@ -244,7 +260,9 @@ def load_json(path: str, where: str) -> dict:
     for key in ("title", "alt"):
         if not isinstance(spec.get(key), str) or not spec[key].strip():
             raise FigError(where + ": " + path + ": missing or empty " + key)
-    if kind != "chart":
+    if kind == "struct":
+        pass
+    elif kind != "chart":
         if not isinstance(spec.get("steps"), list) or not spec["steps"]:
             raise FigError(where + ": " + path + ": steps must be a non-empty array")
         for index, step in enumerate(spec["steps"]):
@@ -279,6 +297,12 @@ def load_csv(path: str, where: str) -> list[dict]:
 
 
 def prepare_spec(spec: dict, ref: str, src_dir: str, where: str) -> dict:
+    if spec.get("kind") == "struct":
+        errors = fig_struct.validate(spec, src_dir)
+        if errors:
+            raise FigError(where + ": " + ref + ": " + "; ".join(errors))
+        spec["_html"], spec["_legend"] = fig_struct.render(spec, src_dir)
+        return spec
     if spec.get("kind") == "chart":
         data_path = os.path.normpath(os.path.join(src_dir, spec["data"]))
         spec["rows"] = load_csv(data_path, where)

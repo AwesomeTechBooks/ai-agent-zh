@@ -1,0 +1,762 @@
+/* struct 图：请求体、响应体的嵌套图块（theme/fig_struct.py 在构建时生成 HTML，
+ * theme/fig-struct.js 负责切换和悬停说明）。颜色用 fig.css 里的 --ccfig-* 变量，
+ * 深浅色主题自动跟着变。
+ */
+
+.ccfig-struct .ccfig-stage {
+    overflow: visible;
+}
+
+.st-root {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ccfig-text);
+}
+
+/* ------------------------------------------------------------------ */
+/* 请求体 → 响应体 的切换条                                             */
+/* ------------------------------------------------------------------ */
+
+.st-bar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 0 0 4px;
+}
+
+html:not(.st-js) .st-bar,
+html:not(.st-js) .st-hint {
+    display: none;
+}
+
+.st-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    padding: 5px 12px;
+    border: 1.5px solid var(--ccfig-grid);
+    border-radius: 8px;
+    background: var(--ccfig-box);
+    color: var(--ccfig-muted);
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.st-tab:hover {
+    border-color: var(--ccfig-c1);
+    color: var(--ccfig-text);
+}
+
+.st-tab[aria-pressed="true"] {
+    border-color: var(--ccfig-c1);
+    background: color-mix(in srgb, var(--ccfig-c1) 14%, var(--ccfig-bg));
+    color: var(--ccfig-text);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ccfig-c1) 35%, transparent);
+}
+
+.st-tab:focus-visible {
+    outline: 2px solid var(--ccfig-c1);
+    outline-offset: 2px;
+}
+
+.st-tab .st-title {
+    font-weight: 700;
+}
+
+/* 两个按钮之间的“请求 → 响应”箭头，上面写接口 */
+.st-flow {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    min-width: 7em;
+    padding: 0 6px 6px;
+}
+
+.st-flow .st-endpoint {
+    white-space: nowrap;
+}
+
+.st-flow-line {
+    position: relative;
+    align-self: stretch;
+    height: 2px;
+    margin-top: 2px;
+    background: var(--ccfig-line);
+    opacity: 0.6;
+}
+
+.st-flow-line::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -4px;
+    border: 5px solid transparent;
+    border-left: 8px solid var(--ccfig-line);
+    border-right: 0;
+}
+
+.st-endpoint {
+    color: var(--ccfig-muted);
+    font-family: var(--ccfig-mono);
+    font-size: 11.5px;
+}
+
+.st-sub {
+    color: var(--ccfig-muted);
+    font-size: 12px;
+}
+
+.st-status {
+    padding: 0 7px;
+    border-radius: 999px;
+    color: #fff;
+    font-family: var(--ccfig-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.st-status-ok { background: var(--ccfig-ok); }
+.st-status-bad { background: var(--ccfig-bad); }
+
+.st-hint {
+    margin: 0 0 8px 2px;
+    color: var(--ccfig-weak);
+    font-size: 12px;
+}
+
+.st-hint-touch { display: none; }
+
+@media (hover: none) {
+    .st-hint-hover { display: none; }
+    .st-hint-touch { display: inline; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 列（每列一次调用）和面板                                             */
+/* ------------------------------------------------------------------ */
+
+.st-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+}
+
+.st-cols-2 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.st-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.st-col-label {
+    margin: 0 0 -4px 2px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ccfig-muted);
+}
+
+/* 有 JS 时一次只显示一面 */
+html.st-js .st-toggle[data-side="request"] .st-side-response,
+html.st-js .st-toggle[data-side="response"] .st-side-request {
+    display: none;
+}
+
+html.st-js .st-toggle .st-panel-head {
+    display: none;
+}
+
+.st-panel {
+    min-width: 0;
+    padding: 7px 8px 8px;
+    border: 1px solid var(--ccfig-grid);
+    border-radius: 8px;
+    background: var(--ccfig-box);
+    animation: st-in 0.18s ease-out;
+}
+
+@keyframes st-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .st-panel { animation: none; }
+}
+
+.st-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 5px 1px;
+}
+
+.st-title {
+    font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ */
+/* 对象、数组、值                                                       */
+/* ------------------------------------------------------------------ */
+
+/* 对象：两列（键、值），嵌套的字段跨两列。 */
+.st-obj {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 1px;
+}
+
+.st-kv {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+
+.st-kv.st-wide > .st-val {
+    grid-column: 1 / -1;
+    padding-left: 1.4em;
+}
+
+.st-field {
+    grid-column: 1 / -1;
+    min-width: 0;
+    border-radius: 5px;
+}
+
+.st-head {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+
+.st-field > .st-obj,
+.st-field > .st-arr {
+    margin: 2px 0 3px 10px;
+    padding-left: 8px;
+    border-left: 2px solid var(--ccfig-grid);
+}
+
+.st-k {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.st-key {
+    font-family: var(--ccfig-mono);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.st-type {
+    color: var(--ccfig-weak);
+    font-family: var(--ccfig-mono);
+    font-size: 11.5px;
+}
+
+.st-val {
+    min-width: 0;
+    font-family: var(--ccfig-mono);
+    overflow-wrap: anywhere;
+}
+
+.st-str { color: var(--ccfig-c6); }
+
+html.coal .st-str,
+html.navy .st-str,
+html.ayu .st-str {
+    color: #5cb85c;
+}
+
+.st-num { color: var(--ccfig-c1); font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-null,
+.st-bool { color: var(--ccfig-c7); font-style: italic; }
+.st-fold { color: var(--ccfig-muted); }
+.st-empty { color: var(--ccfig-c8); font-weight: 700; }
+
+.st-nl,
+.st-more {
+    color: var(--ccfig-weak);
+}
+
+.st-len {
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--ccfig-row);
+    color: var(--ccfig-muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.st-muted > .st-k,
+.st-muted > .st-val,
+.st-muted > .st-head {
+    opacity: 0.5;
+}
+
+/* 数组元素：小卡片，左边色条按 role 上色。 */
+.st-arr {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.st-card {
+    min-width: 0;
+    padding: 2px 5px 4px 4px;
+    border: 1px solid var(--ccfig-grid);
+    border-left: 4px solid var(--st-accent, var(--ccfig-weak));
+    border-radius: 6px;
+    background: var(--ccfig-bg);
+}
+
+.st-card-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 1px;
+    padding: 0 3px;
+    border-radius: 4px;
+    font-size: 11.5px;
+}
+
+.st-idx {
+    color: var(--ccfig-weak);
+    font-family: var(--ccfig-mono);
+}
+
+.st-role {
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--st-accent, var(--ccfig-weak));
+    color: #fff;
+    font-family: var(--ccfig-mono);
+    font-weight: 700;
+}
+
+.st-role-sys { --st-accent: var(--ccfig-c7); }
+.st-role-usr { --st-accent: var(--ccfig-c1); }
+.st-role-ast { --st-accent: var(--ccfig-c3); }
+.st-role-tool { --st-accent: var(--ccfig-c4); }
+
+.st-gap,
+.st-done {
+    padding: 1px 0;
+    color: var(--ccfig-weak);
+    font-size: 12px;
+    text-align: center;
+}
+
+.st-done code {
+    font-size: 11.5px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 编号色块、悬停                                                       */
+/* ------------------------------------------------------------------ */
+
+.st-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--st-tone, var(--ccfig-c1));
+    color: #fff;
+    font-family: inherit;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: 1px;
+}
+
+.st-badge-hot { --st-tone: var(--ccfig-c1); }
+.st-badge-ok { --st-tone: var(--ccfig-ok); }
+.st-badge-bad { --st-tone: var(--ccfig-bad); }
+.st-badge-wait { --st-tone: var(--ccfig-c4); }
+.st-badge-muted { --st-tone: var(--ccfig-weak); }
+
+.st-mark.st-tone-hot { --st-tint: var(--ccfig-c1); }
+.st-mark.st-tone-ok { --st-tint: var(--ccfig-ok); }
+.st-mark.st-tone-bad { --st-tint: var(--ccfig-bad); }
+.st-mark.st-tone-wait { --st-tint: var(--ccfig-wait); }
+.st-mark.st-tone-muted { --st-tint: var(--ccfig-weak); }
+
+.st-kv.st-mark,
+.st-field.st-mark > .st-head,
+.st-card.st-mark > .st-card-head {
+    background: color-mix(in srgb, var(--st-tint) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-tint) 45%, transparent);
+}
+
+/* 有说明的字段：键名下面一条虚线，提示可以悬停 */
+.st-kv.st-has-tip > .st-k > .st-key,
+.st-field.st-has-tip > .st-head > .st-key,
+.st-card.st-has-tip > .st-card-head > .st-idx {
+    text-decoration: underline dotted color-mix(in srgb, var(--ccfig-muted) 70%, transparent);
+    text-underline-offset: 3px;
+}
+
+html.st-js .st-root [data-k] {
+    cursor: help;
+    transition: background 0.12s, box-shadow 0.12s;
+}
+
+html.st-js .st-root [data-k]:hover,
+.st-root [data-k].st-hover {
+    background: color-mix(in srgb, var(--ccfig-c1) 12%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ccfig-c1) 70%, transparent);
+}
+
+.st-root .st-mark[data-k]:hover,
+.st-root .st-mark > [data-k]:hover,
+.st-root .st-mark.st-hover,
+.st-root .st-mark > .st-hover {
+    background: color-mix(in srgb, var(--st-tint) 28%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--st-tint);
+}
+
+/* 另一列里的同名字段：紫色虚线框 */
+.st-root [data-k].st-twin {
+    background: color-mix(in srgb, var(--ccfig-c7) 14%, transparent);
+    outline: 1.5px dashed color-mix(in srgb, var(--ccfig-c7) 85%, transparent);
+    outline-offset: -1.5px;
+}
+
+/* 悬停时一起亮起来的相关字段 */
+.st-root [data-k].st-rel {
+    background: color-mix(in srgb, var(--ccfig-c4) 18%, transparent);
+    outline: 1.5px dashed color-mix(in srgb, var(--ccfig-c4) 85%, transparent);
+    outline-offset: -1.5px;
+}
+
+/* 悬停说明框（挂在 body 上） */
+.st-tip {
+    position: absolute;
+    z-index: 200;
+    max-width: min(380px, calc(100vw - 24px));
+    padding: 9px 12px 10px;
+    border: 1px solid var(--ccfig-grid);
+    border-radius: 8px;
+    background: var(--ccfig-bg);
+    color: var(--ccfig-text);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.12);
+    font-size: 13.5px;
+    line-height: 1.55;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 0.12s, transform 0.12s;
+    pointer-events: none;
+}
+
+.st-tip.st-tip-on {
+    opacity: 1;
+    transform: none;
+}
+
+/* 悬停出来的框不接收鼠标（不会截住往下移的鼠标）；点一下固定后才能在框里滚动、选字 */
+.st-tip.st-tip-on.st-tip-pinned {
+    pointer-events: auto;
+    border-color: var(--ccfig-c1);
+}
+
+.st-tip-twin {
+    margin: 2px 0 4px;
+    color: var(--ccfig-muted);
+    font-size: 12px;
+}
+
+.st-tip-twin code {
+    color: var(--ccfig-c7);
+    font-family: var(--ccfig-mono);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.st-tip-same {
+    margin-left: 4px;
+    color: var(--ccfig-weak);
+}
+
+.st-tip-foot {
+    margin-top: 6px;
+    color: var(--ccfig-weak);
+    font-size: 11.5px;
+}
+
+.st-tip-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-weight: 700;
+}
+
+.st-tip-head .st-badge {
+    margin-top: 2px;
+}
+
+.st-tip-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin-bottom: 4px;
+    color: var(--ccfig-muted);
+    font-size: 12px;
+}
+
+.st-tip-path code {
+    padding: 0 4px;
+    border-radius: 3px;
+    background: var(--ccfig-row);
+    color: var(--ccfig-text);
+    font-family: var(--ccfig-mono);
+    font-size: 12px;
+}
+
+.st-tip-py {
+    margin: 2px 0 4px;
+    color: var(--ccfig-muted);
+    font-size: 12px;
+}
+
+.st-tip-py code {
+    color: var(--ccfig-c1);
+    font-family: var(--ccfig-mono);
+    font-size: 12px;
+}
+
+.st-tip-more p {
+    margin: 6px 0 0;
+}
+
+.st-tip-more code,
+.st-legend code,
+.st-notes code {
+    font-size: 0.9em;
+}
+
+.st-tip-value {
+    max-height: 11em;
+    margin-top: 7px;
+    padding: 6px 8px;
+    overflow: auto;
+    border-radius: 5px;
+    background: var(--ccfig-box);
+    color: var(--ccfig-c6);
+    font-family: var(--ccfig-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+html.coal .st-tip-value,
+html.navy .st-tip-value,
+html.ayu .st-tip-value {
+    color: #5cb85c;
+}
+
+.st-tip-value-label {
+    margin-top: 6px;
+    color: var(--ccfig-weak);
+    font-size: 11.5px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 图下的编号说明                                                       */
+/* ------------------------------------------------------------------ */
+
+.st-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16em, 1fr));
+    gap: 3px 16px;
+    margin: 10px 4px 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ccfig-muted);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.st-legend li {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 1px 4px;
+    border-radius: 5px;
+}
+
+html.st-js .st-legend li {
+    cursor: pointer;
+}
+
+html.st-js .st-legend li:hover,
+.st-legend li.st-hover {
+    background: var(--ccfig-row);
+    color: var(--ccfig-text);
+}
+
+.st-legend .st-badge {
+    margin-top: 1px;
+}
+
+.st-legend-side {
+    margin-left: 6px;
+    color: var(--ccfig-weak);
+    font-size: 11px;
+}
+
+html.st-js .st-legend-side { display: none; }
+
+/* 另一面的说明：变淡，旁边写“在请求体/响应体” */
+html.st-js .st-legend li.st-off {
+    opacity: 0.55;
+}
+
+html.st-js .st-legend li.st-off .st-legend-side {
+    display: inline;
+}
+
+html.st-js .st-legend li.st-off .st-legend-side::before {
+    content: "在";
+}
+
+/* 长说明：有 JS 时进悬停框，没有 JS（或打印）时直接列出来 */
+.st-legend-more,
+.st-notes {
+    display: block;
+    color: var(--ccfig-muted);
+    font-size: 12.5px;
+}
+
+.st-legend-more p,
+.st-notes p {
+    margin: 2px 0 4px;
+}
+
+.st-notes {
+    margin: 8px 6px 0;
+}
+
+.st-notes dt {
+    margin-top: 4px;
+}
+
+.st-notes dd {
+    margin: 0 0 0 1.4em;
+}
+
+html.st-js .st-legend-more,
+html.st-js .st-notes {
+    display: none;
+}
+
+@media print {
+    html.st-js .st-legend-more,
+    html.st-js .st-notes {
+        display: block;
+    }
+
+    html.st-js .st-toggle .st-side-request,
+    html.st-js .st-toggle .st-side-response {
+        display: block;
+    }
+
+    html.st-js .st-toggle .st-panel-head {
+        display: flex;
+    }
+
+    .st-bar,
+    .st-hint {
+        display: none;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* 窄屏                                                                 */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+    .st-cols-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .st-bar {
+        flex-wrap: wrap;
+    }
+
+    .st-flow {
+        min-width: 4em;
+    }
+
+    .st-flow .st-endpoint {
+        display: none;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* 说明区：在图底部（编号说明下面），不再浮在字段上挡住内容              */
+/* 2026-12-04 用户：浮动说明框会挡住字段（甚至挡住它讲的那段内容）        */
+/* ------------------------------------------------------------------ */
+
+.st-tip.st-dock {
+    position: relative;
+    z-index: 5;
+    display: none;
+    max-width: none;
+    max-height: 45vh;
+    margin: 10px 4px 2px;
+    overflow: auto;
+    opacity: 1;
+    transform: none;
+    transition: none;
+    pointer-events: none;   /* 悬停时不截鼠标：压在图上时鼠标还能移到它下面的字段 */
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+}
+
+/* 被挪到屏幕底部、压在图上时加重阴影，看得出它浮在上面 */
+.st-tip.st-dock.st-dock-float {
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.st-tip.st-dock.st-tip-on {
+    display: block;
+}
+
+.st-tip.st-dock.st-tip-on.st-tip-pinned {
+    border-color: var(--ccfig-c1);
+    pointer-events: auto;   /* 点一下固定后才能在说明区里滚动、选字 */
+}
+
+@media print {
+    .st-dock {
+        display: none !important;
+    }
+}

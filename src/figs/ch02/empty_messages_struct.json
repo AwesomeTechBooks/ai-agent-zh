@@ -1,0 +1,38 @@
+{
+  "kind": "struct",
+  "title": "空的 messages 在进模型前就被拒绝",
+  "alt": "messages 是空数组：返回 400 和 invalid_request_error，没有 usage",
+  "source": "code/ch02/2_1_empty_messages_fail.cassette.jsonl",
+  "show": "response",
+  "rows": [
+    {
+      "call": 0,
+      "request": {
+        "marks": {
+          "messages": {
+            "note": "空数组",
+            "tone": "bad",
+            "more": "`messages` 至少要有 1 条。空数组、缺 `role`、`content` 类型不对，都会在进模型之前被 400 拒绝。这类错误要改请求，**不要重试**：重发多少次结果都一样。"
+          }
+        }
+      },
+      "response": {
+        "clipAt": {"error.message": 20},
+        "marks": {
+          "error.message": {
+            "note": "后面跟着每次不同的 `request_id`",
+            "more": "示例打印前把括号里的 `request_id` 删掉了，录制回放的输出才稳定。"
+          },
+          "error.type": {
+            "note": "错误类型，比状态码更具体",
+            "more": "400 只说明“请求有问题”，`invalid_request_error` 说明是请求内容不合法。SDK 里是 `exc.type`。"
+          }
+        },
+        "tips": {
+          "error": "出错时响应体里没有 `choices` 和 `usage`，只有这个 `error` 对象；SDK 把它变成 `BadRequestError` 抛出来。",
+          "error.code": "DeepSeek 在这里填的和 `type` 是同一个值。"
+        }
+      }
+    }
+  ]
+}

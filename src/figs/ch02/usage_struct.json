@@ -1,0 +1,91 @@
+{
+  "kind": "struct",
+  "title": "前缀相同的两次请求，第二次命中缓存",
+  "alt": "两次请求的 system 一字不差，只换了问题；第二次 usage 里有 256 个 token 命中缓存",
+  "source": "code/ch02/2_2_usage.cassette.jsonl",
+  "show": "response",
+  "rows": [
+    {
+      "call": 0,
+      "label": "第 1 次",
+      "request": {
+        "only": ["messages"],
+        "clip": 18,
+        "full": ["messages.1.content"],
+        "marks": {
+          "messages.0": {
+            "note": "退货政策全文做 system",
+            "more": "这段 system 共 {=messages.0.content|len} 个字，这次输入一共 {=#0.response:usage.prompt_tokens} 个 token。**token 不等于字数**：中文、英文、JSON、代码切法都不一样，估算只能看 `usage` 实测。"
+          }
+        }
+      },
+      "response": {
+        "only": ["usage"],
+        "marks": {
+          "usage.prompt_cache_hit_tokens": {
+            "note": "第一次还没有缓存可用",
+            "tone": "muted",
+            "more": "DeepSeek 在 `usage` 顶层给的命中数。第一次发这个前缀，服务端还没有缓存。"
+          }
+        },
+        "tips": {
+          "usage.prompt_tokens": {
+            "text": "本次输入，等于命中加未命中：{=usage.prompt_cache_hit_tokens} + {=usage.prompt_cache_miss_tokens}。多轮对话里系统提示和历史每轮都要重发，所以一轮比一轮大。",
+            "rel": ["usage.prompt_cache_hit_tokens", "usage.prompt_cache_miss_tokens"]
+          },
+          "usage.completion_tokens": "本次输出。这个示例关了思考，所以只是回答本身。",
+          "usage.total_tokens": {
+            "text": "输入加输出，用来看量级。计费时输入按命中、未命中分开算，输出另有单价。",
+            "rel": ["usage.prompt_tokens", "usage.completion_tokens"]
+          },
+          "usage.prompt_tokens_details.cached_tokens": {
+            "text": "OpenAI 风格的命中数，和 DeepSeek 顶层的 `prompt_cache_hit_tokens` 是同一个数。",
+            "rel": ["usage.prompt_cache_hit_tokens"]
+          },
+          "usage.prompt_cache_miss_tokens": "没命中缓存、按原价计费的输入 token。"
+        }
+      }
+    },
+    {
+      "call": 1,
+      "label": "第 2 次：只换了问题",
+      "request": {
+        "only": ["messages"],
+        "clip": 18,
+        "full": ["messages.1.content"],
+        "marks": {
+          "messages.1.content": {
+            "note": "只有这句和第 1 次不同",
+            "more": "两次请求的 system 一字不差，只换了用户的问题，所以前缀相同。"
+          }
+        }
+      },
+      "response": {
+        "only": ["usage"],
+        "marks": {
+          "usage.prompt_cache_hit_tokens": {
+            "note": "前缀命中了一部分",
+            "tone": "ok",
+            "more": [
+              "两次的前缀相同，这次有 {=.} 个 token 命中缓存，按缓存价计费。",
+              "但不是整段：{=usage.prompt_tokens} 个输入里只命中 {=.} 个。命中规则、命中率和省多少钱在第 23 章。"
+            ],
+            "rel": ["usage.prompt_tokens", "usage.prompt_cache_miss_tokens", "usage.prompt_tokens_details.cached_tokens"]
+          },
+          "usage.prompt_tokens_details.cached_tokens": {
+            "note": "同一个数，OpenAI 风格的位置",
+            "more": "读这个位置的代码换到 OpenAI 的接口也能用；DeepSeek 两处都给。",
+            "rel": ["usage.prompt_cache_hit_tokens"]
+          }
+        },
+        "tips": {
+          "usage.prompt_tokens": {
+            "text": "本次输入，等于命中加未命中：{=usage.prompt_cache_hit_tokens} + {=usage.prompt_cache_miss_tokens}。",
+            "rel": ["usage.prompt_cache_hit_tokens", "usage.prompt_cache_miss_tokens"]
+          },
+          "usage.prompt_cache_miss_tokens": "没命中缓存、按原价计费的部分。"
+        }
+      }
+    }
+  ]
+}

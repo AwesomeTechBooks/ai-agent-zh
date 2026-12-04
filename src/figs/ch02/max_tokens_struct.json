@@ -1,0 +1,46 @@
+{
+  "kind": "struct",
+  "title": "只给 32 个 token：回答停在半句",
+  "alt": "max_tokens=32 用完，finish_reason 是 length，content 停在半句",
+  "source": "code/ch02/2_6_max_tokens.cassette.jsonl",
+  "show": "response",
+  "rows": [
+    {
+      "call": 0,
+      "request": {
+        "full": ["messages.*.content"],
+        "marks": {
+          "max_tokens": {
+            "note": "输出上限",
+            "tone": "wait",
+            "more": "`max_tokens` 只限制输出，不限制输入；输入太长要在发请求前裁剪，调大它没用。"
+          }
+        },
+        "tips": {
+          "messages.1.content": "要 100 字左右，远超 {=max_tokens} 个 token 装得下的长度。",
+          "thinking": "这里关掉思考，让 {=max_tokens} 个 token 都给回答。开着思考的话，思考先吃掉预算，`content` 可能是空的。"
+        }
+      },
+      "response": {
+        "only": ["choices.0.message.content", "choices.0.finish_reason", "usage.completion_tokens"],
+        "full": ["choices.0.message.content"],
+        "marks": {
+          "choices.0.message.content": {
+            "note": "停在半句，没有句号",
+            "tone": "bad",
+            "more": "要的如果是 JSON，这时也会断在半截：**`finish_reason` 是 `length` 时不要 `json.loads` 后接着用。**"
+          },
+          "choices.0.finish_reason": {
+            "note": "`length`：碰到了上限",
+            "tone": "bad",
+            "more": "看到 `length` 先比较 `completion_tokens` 和 `max_tokens`：用完了就调大上限；没用完说明输入加输出顶到了上下文上限，要缩短输入。"
+          },
+          "usage.completion_tokens": {
+            "note": "正好等于 `max_tokens`",
+            "more": "输出 {=.} 个 token，一个不多。"
+          }
+        }
+      }
+    }
+  ]
+}

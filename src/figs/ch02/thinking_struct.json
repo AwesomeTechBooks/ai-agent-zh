@@ -1,0 +1,79 @@
+{
+  "kind": "struct",
+  "title": "同一个问题，开着思考和关掉思考",
+  "alt": "开着思考时响应多了 reasoning_content 和 reasoning_tokens；关掉后这两个字段都不出现",
+  "source": "code/ch02/2_3_thinking.cassette.jsonl",
+  "show": "response",
+  "rows": [
+    {
+      "call": 0,
+      "label": "默认：思考开着",
+      "request": {
+        "fold": ["messages"],
+        "tips": {
+          "messages": "两次请求的消息一字不差。",
+          "max_tokens": "思考和回答共用这个上限。"
+        }
+      },
+      "response": {
+        "only": ["choices.0.message", "usage"],
+        "clip": 16,
+        "marks": {
+          "choices.0.message.reasoning_content": {
+            "note": "思考内容，别给顾客看",
+            "more": "模型的草稿，不是给顾客的答复：对顾客只返回 `content`，草稿可以记日志。带 `tools` 的多轮对话里，它要原样放回下一轮请求（后面的动图）。",
+            "rel": ["usage.completion_tokens_details.reasoning_tokens"]
+          },
+          "usage.completion_tokens_details.reasoning_tokens": {
+            "note": "思考花的 token",
+            "more": "这次思考用了 {=.} 个 token，已经算在 `completion_tokens`（{=usage.completion_tokens}）里，一样计费。",
+            "rel": ["usage.completion_tokens"]
+          }
+        },
+        "tips": {
+          "choices.0.message.content": "回答 {=.|len} 个字；关掉思考后是 {=#1.response:choices.0.message.content|len} 个字。",
+          "usage.prompt_tokens": "开着思考时输入是 {=.} 个 token；关掉思考，同样的消息只有 {=#1.response:usage.prompt_tokens}。"
+        }
+      }
+    },
+    {
+      "call": 1,
+      "label": "关掉思考",
+      "request": {
+        "fold": ["messages"],
+        "marks": {
+          "thinking": {
+            "note": "`extra_body` 的内容被合并到顶层",
+            "more": [
+              "代码里写的是 `extra_body={\"thinking\": {\"type\": \"disabled\"}}`：SDK 没有 `thinking` 这个参数，就放进 `extra_body`，发请求时合并到请求体顶层。",
+              "另一种关法是 `reasoning_effort=\"none\"`；两个都写时以 `thinking` 为准。"
+            ]
+          }
+        }
+      },
+      "response": {
+        "only": ["choices.0.message", "usage"],
+        "clip": 16,
+        "marks": {
+          "choices.0.message": {
+            "note": "没有 `reasoning_content` 字段",
+            "tone": "wait",
+            "more": "关掉思考后这个字段**根本不存在**，不是空串。代码里要写 `getattr(message, \"reasoning_content\", None)`，直接取属性会报错。"
+          },
+          "usage": {
+            "note": "也没有 `completion_tokens_details`",
+            "tone": "wait",
+            "more": "思考 token 的明细整个没了。示例用 `getattr(…, None)` 兜底，才把 `reasoning_tokens` 打印成 0。"
+          },
+          "usage.prompt_tokens": {
+            "note": "消息一样，输入却少了",
+            "more": "输入从 {=#0.response:usage.prompt_tokens} 变成 {=.}。多出来的是思考模式在服务端加的内容，请求体里看不到，只能从 `usage` 看出来。"
+          }
+        },
+        "tips": {
+          "usage.completion_tokens": "只剩回答：{=.} 个 token；开着思考时是 {=#0.response:usage.completion_tokens}。"
+        }
+      }
+    }
+  ]
+}

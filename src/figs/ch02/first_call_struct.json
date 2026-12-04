@@ -1,0 +1,79 @@
+{
+  "kind": "struct",
+  "title": "一次请求和它的响应",
+  "alt": "请求只有 model、messages 和两个参数；回答在 choices[0]，token 数在 usage",
+  "source": "code/ch02/2_1_first_call.cassette.jsonl",
+  "show": "request",
+  "rows": [
+    {
+      "call": 0,
+      "request": {
+        "clip": 60,
+        "marks": {
+          "messages": {
+            "note": "有序数组，模型只看得到这两条",
+            "more": [
+              "数组的顺序就是模型看到的顺序，至少要有 1 条；每条至少有 `role`，`system` 和 `user` 的 `content` 必填。",
+              "**模型能看到的只有这里。** 订单表、政策文件、数据库都不会自动出现：要么放进消息，要么通过工具结果送进去（第 3 章）。请求体顶层就这四个键，没有隐藏的订单字段。",
+              "多轮时上一轮的 `assistant` 消息原样放回，`tool` 消息跟在它后面，顺序错了会被 400 拒绝。"
+            ]
+          },
+          "temperature": {
+            "note": "思考模式下不起作用",
+            "tone": "muted",
+            "more": "采样温度，0 更集中、2 更发散。DeepSeek 默认开着思考，这时 `temperature` 被忽略，这次传了也白传（2.3）。"
+          }
+        },
+        "tips": {
+          "model": "要调用的模型。`deepseek-flash` 和 `deepseek-v4-pro` 都接受文本，前者还接受图像；本章示例都用 `deepseek-flash`。",
+          "messages.0": "`system` 不是特殊字段，只是排在最前面的第一条消息。身份和规则放这里最省事；每次都一样的前缀也最容易命中缓存（2.2）。",
+          "messages.1": "顾客的话：工单原文后面加了一句“估个大概的数就行”，故意引模型报金额。",
+          "max_tokens": "输出上限，思考 token 也从这里扣。不设时有默认值（2.2）；碰到上限会怎样见 2.6。"
+        }
+      },
+      "response": {
+        "clip": 24,
+        "clipAt": {"choices.0.message.content": 84},
+        "marks": {
+          "choices.0.message.content": {
+            "note": "给顾客的回答",
+            "more": "回答就是这一段文本。Markdown 原样返回（注意 `**全额退款**` 两边的星号），显示给顾客之前要自己渲染或去掉。"
+          },
+          "choices.0.message.reasoning_content": {
+            "note": "思考草稿，不给顾客看",
+            "more": "DeepSeek 默认开着思考：模型先写这段草稿再回答。草稿有 {=usage.completion_tokens_details.reasoning_tokens} 个 token，一样计费（2.3）。",
+            "rel": ["usage.completion_tokens_details.reasoning_tokens"]
+          },
+          "choices.0.finish_reason": {
+            "note": "`stop`：正常结束",
+            "tone": "ok",
+            "more": "模型为什么停下：`stop` 是正常写完；`length` 是碰到 `max_tokens` 或顶到上下文上限（2.6）；`tool_calls` 是模型要调工具（第 3 章）。"
+          },
+          "usage": {
+            "note": "这次的 token 账单",
+            "more": "输入 {=usage.prompt_tokens}、输出 {=usage.completion_tokens}，输出里有 {=usage.completion_tokens_details.reasoning_tokens} 个是思考 token。每个字段悬停可看，2.2 细讲。"
+          }
+        },
+        "tips": {
+          "id": "这次响应的编号，每次请求都不同。程序一般用不到，记日志时留着方便排查。",
+          "created": "生成时间（Unix 秒）。",
+          "system_fingerprint": "服务端配置的指纹；本书几次录制都是同一个值。程序一般用不到。",
+          "choices": "一次请求可以要多个候选回答，所以是数组；本书都只取 `choices[0]`。",
+          "usage.prompt_tokens": {
+            "text": "这次的输入，等于下面的命中数加未命中数：{=usage.prompt_cache_hit_tokens} + {=usage.prompt_cache_miss_tokens}。",
+            "rel": ["usage.prompt_cache_hit_tokens", "usage.prompt_cache_miss_tokens"]
+          },
+          "usage.completion_tokens": {
+            "text": "这次的输出，**包括思考 token**；这次回答本身只占一小部分。",
+            "rel": ["usage.completion_tokens_details.reasoning_tokens"]
+          },
+          "usage.total_tokens": {
+            "text": "输入加输出：{=usage.prompt_tokens} + {=usage.completion_tokens}。",
+            "rel": ["usage.prompt_tokens", "usage.completion_tokens"]
+          },
+          "usage.completion_tokens_details.reasoning_tokens": "思考花掉的 token。它已经算在 `completion_tokens` 里，不要再加一遍。"
+        }
+      }
+    }
+  ]
+}
