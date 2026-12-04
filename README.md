@@ -10,10 +10,11 @@ LangChain Academy 和 LangChain 文档；正文、示例和图都是重新写的
 
 - `src/`：各章 Markdown，`src/SUMMARY.md` 是目录；`src/code/chNN/` 是各章的示例，`src/code/shop/` 是贯穿全书的虚构书店
   “青石书店”（本地 SQLite 数据、店铺政策、客服工具），`src/code/harness/` 是第 3 章写出来的最小 agent 循环；`src/figs/chNN/` 是图。
-- 示例用 Python 3.12，模型走 DeepSeek 的 OpenAI 兼容接口（`deepseek-flash`），205 个示例都实际运行过一次。
+- 示例用 Python 3.12，模型走 DeepSeek 的 OpenAI 兼容接口（`deepseek-flash`），204 个示例都实际运行过一次。
   `.out` 是那一次运行的输出，`.cassette.jsonl` 是那一次的全部模型请求和响应，都由录制脚本生成，不是手写的。
   模型每次的回答都不同，自己运行会得到不同但同类的结果。运行方法见 `src/code/README.md`。
-- 图是 JSON，由 `theme/fig.js` 在浏览器里画成可以逐步播放的动图；`theme/fig_preprocess.py` 是对应的 mdBook 预处理器，构建时需要 `python3`。
+- 图是 JSON，由 `theme/fig.js` 在浏览器里画成 SVG：泳道图一次画出（悬停某一行看这一步的说明），上下文被填满、压缩这类过程可以逐步播放；
+  第 2 章的请求体、响应体图块由 `theme/fig_struct.py` 在构建时从录制文件画出。`theme/fig_preprocess.py` 是对应的 mdBook 预处理器，构建时需要 `python3`。
 - 网页由 GitHub Actions 调用 [platform](https://github.com/AwesomeTechBooks/platform) 的流水线用 mdBook 构建，仓库里不含生成的 HTML。
 
 ## 许可证
